@@ -12,7 +12,7 @@ from xml.sax.saxutils import escape
 
 ACCOUNTS = ["mcqnx", "el-mcqq"]
 FORMATS = [("chess_blitz", "Blitz"), ("chess_rapid", "Rapid"), ("chess_bullet", "Bullet"), ("chess_daily", "Daily")]
-W, H = 480, 258
+W, H = 760, 258
 
 
 def fetch_stats(username: str) -> dict:
@@ -89,7 +89,7 @@ def main() -> None:
     cells = []
     if cells_data:
         gap, y0, card_h = 8, 92, 150
-        card_w = (448 - (len(cells_data) - 1) * gap) / len(cells_data)
+        card_w = (W - 32 - (len(cells_data) - 1) * gap) / len(cells_data)
         for i, (account, label, rating, best, record) in enumerate(cells_data):
             x = 16 + i * (card_w + gap)
             cx = x + card_w / 2

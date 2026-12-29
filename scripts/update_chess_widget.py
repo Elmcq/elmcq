@@ -3,6 +3,7 @@
 
 Runs in GitHub Actions (see update-chess-widget.yml). Output: Assets/chess-widget.svg
 """
+import base64
 import json
 import urllib.request
 from pathlib import Path
@@ -20,6 +21,29 @@ def fetch_stats(username: str) -> dict:
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
+
+
+def fetch_avatar_data_uri(username: str) -> str:
+    """Return the Chess.com profile picture as a base64 data URI ('' on failure)."""
+    try:
+        req = urllib.request.Request(
+            f"https://api.chess.com/pub/player/{username}",
+            headers={"User-Agent": "elmcq-chess-widget (github.com/Elmcq)"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            avatar_url = json.load(resp).get("avatar", "")
+        if not avatar_url:
+            return ""
+        req = urllib.request.Request(
+            avatar_url,
+            headers={"User-Agent": "elmcq-chess-widget (github.com/Elmcq)"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read()
+            mime = resp.headers.get_content_type() or "image/jpeg"
+        return f"data:{mime};base64," + base64.b64encode(raw).decode()
+    except Exception:
+        return ""
 
 
 def main() -> None:
@@ -45,6 +69,15 @@ def main() -> None:
   <text x="{x + cw/2:.0f}" y="142" class="rating" text-anchor="middle">{rating}</text>
   <text x="{x + cw/2:.0f}" y="162" class="sub" text-anchor="middle">{sub}</text>""")
 
+    avatar_uri = fetch_avatar_data_uri("mcqnx")
+    if avatar_uri:
+        avatar_svg = (
+            '<clipPath id="pp"><rect x="16" y="20" width="48" height="48" rx="12"/></clipPath>'
+            f'<image href="{avatar_uri}" x="16" y="20" width="48" height="48" clip-path="url(#pp)" preserveAspectRatio="xMidYMid slice"/>'
+        )
+    else:
+        avatar_svg = '<text x="24" y="58" class="piece">&#9822;</text>'
+
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Chess profile of Elmcq">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -61,7 +94,7 @@ def main() -> None:
     .piece {{ font-size: 44px; fill: #e6edf3; }}
   </style>
   <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="url(#bg)" stroke="#30363d"/>
-  <text x="24" y="58" class="piece">&#9822;</text>
+  {avatar_svg}
   <text x="76" y="46" class="title">Elmcq</text>
   <text x="76" y="68" class="platform">Chess.com</text>
   <line x1="24" y1="86" x2="{W-24}" y2="86" stroke="#30363d"/>

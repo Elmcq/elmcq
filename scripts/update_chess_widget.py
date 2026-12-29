@@ -69,7 +69,7 @@ ICONS = {
 def icon_svg(cx: float, cy: float, label: str) -> str:
     uri = ICONS.get(label.lower(), "")
     if uri:
-        return f'<image href="{uri}" x="{cx - 11:.0f}" y="{cy - 11:.0f}" width="22" height="22"/>'
+        return f'<image class="icon" href="{uri}" x="{cx - 11:.0f}" y="{cy - 11:.0f}" width="22" height="22"/>'
     return ""
 
 def main() -> None:
@@ -97,13 +97,15 @@ def main() -> None:
             icon_cx = cx - label_w / 2 - 6
             win, draw, loss = record
             cells.append(f"""
+  <g class="card" style="animation-delay:{i * 0.12:.2f}s">
   <rect x="{x}" y="{y0}" width="{card_w}" height="{card_h}" rx="10" fill="#363636"/>
   <text x="{cx:.0f}" y="{y0 + 22}" class="sub" text-anchor="middle">{escape(account)}</text>
   {icon_svg(icon_cx, y0 + 44, label)}
   <text x="{cx + 8:.0f}" y="{y0 + 48}" class="label" text-anchor="middle">{escape(label)}</text>
   <text x="{cx:.0f}" y="{y0 + 88}" class="rating" text-anchor="middle">{rating}</text>
   <text x="{cx:.0f}" y="{y0 + 112}" class="sub" text-anchor="middle">Highest {best}</text>
-  <text x="{cx:.0f}" y="{y0 + 134}" class="record" text-anchor="middle"><tspan fill="#81b64c">{win}</tspan><tspan fill="#ffffff"> / </tspan><tspan fill="#a7a6a2">{draw}</tspan><tspan fill="#ffffff"> / </tspan><tspan fill="#fa412d">{loss}</tspan></text>""")
+  <text x="{cx:.0f}" y="{y0 + 134}" class="record" text-anchor="middle"><tspan fill="#81b64c">{win}</tspan><tspan fill="#ffffff"> / </tspan><tspan fill="#a7a6a2">{draw}</tspan><tspan fill="#ffffff"> / </tspan><tspan fill="#fa412d">{loss}</tspan></text>
+  </g>""")
 
     profile = fetch_profile("mcqnx")
     avatar_uri = profile["avatar_uri"]
@@ -124,6 +126,12 @@ def main() -> None:
     .sub {{ font: 12px 'Segoe UI', Ubuntu, sans-serif; fill: #ffffff; }}
     .piece {{ font-size: 44px; fill: #ffffff; }}
     .record {{ font: 700 12px 'Segoe UI', Ubuntu, sans-serif; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+    @keyframes bob {{ from {{ transform: translateY(0); }} to {{ transform: translateY(-3px); }} }}
+    @keyframes fadein {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+    .card {{ animation: rise .6s ease both; }}
+    .icon {{ animation: bob 1.6s ease-in-out infinite alternate; }}
+    .head {{ animation: fadein .8s ease both; }}
   </style>
   <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="#0d1117" stroke="#30363d"/>
   {avatar_svg}
